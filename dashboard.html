@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shop AI Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #f5f6fb;
+            --card: #ffffff;
+            --text: #18203a;
+            --muted: #68708a;
+            --border: #e8e9f1;
+            --sidebar: #111827;
+            --primary: #6c4df6;
+            --primary-light: #eeeaff;
+            --green: #18b981;
+            --green-light: #e2f8ef;
+            --orange: #f59e0b;
+            --orange-light: #fff2d9;
+            --pink: #ef6fa8;
+            --pink-light: #ffe9f2;
+        }
+
+        body.dark {
+            --bg: #0d111c;
+            --card: #151b2b;
+            --text: #f5f7ff;
+            --muted: #9ba4bd;
+            --border: #283149;
+            --sidebar: #080c14;
+            --primary-light: #282044;
+            --green-light: #12352c;
+            --orange-light: #3b2b0c;
+            --pink-light: #3b1828;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.3s;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: var(--sidebar);
+            color: white;
+            padding: 25px 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .logo-icon {
+            font-size: 35px;
+        }
+
+        .logo h2 {
+            font-size: 20px;
+        }
+
+        .logo p {
+            font-size: 12px;
+            color: #aeb5c7;
+            margin-top: 4px;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            margin: 6px 0;
+            border-radius: 12px;
+            color: #cbd1df;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .shop-box {
+            position: absolute;
+            bottom: 25px;
+            left: 16px;
+            right: 16px;
+            padding: 18px;
+            border-radius: 15px;
+            background: #1c263b;
+        }
+
+        .shop-box small {
+            color: #aeb5c7;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        /* TOPBAR */
+
+        .topbar {
+            height: 75px;
+            width: 100%;
+            margin: 0;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 0 25px;
+        }
+
+        .search {
+            flex: 1;
+            max-width: 650px;
+        }
+
+        .search input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+        }
+
+        .top-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-btn {
+            border: none;
+            background: var(--primary-light);
+            padding: 10px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* CONTENT */
+
+        .content {
+            padding: 25px;
+            margin: 0;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+        }
+
+        /* GRID */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 380px;
+            gap: 22px;
+        }
+
+        .left {
+            min-width: 0;
+        }
+
+        .right {
+            min-width: 0;
+        }
+
+        /* CARDS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+        }
+
+        .stat-icon {
+            font-size: 27px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .stat-number {
+            font-size: 27px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .purple {
+            background: var(--primary-light);
+        }
+
+        .green {
+            background: var(--green-light);
+        }
+
+        .orange {
+            background: var(--orange-light);
+        }
+
+        /* AI */
+
+        .ai-card {
+            border: 1px solid #dcd2ff;
+            background: linear-gradient(145deg,
+                    var(--card),
+                    var(--primary-light));
+        }
+
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .ai-card p {
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .ai-input {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ai-input input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--card);
+            color: var(--text);
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+        }
+
+        .ask-btn {
+            background: var(--primary);
+            color: white;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .suggestions {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .suggestion {
+            background: var(--primary-light);
+            padding: 9px 12px;
+            border-radius: 20px;
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* SALES */
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .chart {
+            height: 220px;
+            display: flex;
+            align-items: end;
+            gap: 15px;
+            padding: 20px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .bar {
+            flex: 1;
+            background: var(--primary);
+            border-radius: 8px 8px 0 0;
+            min-height: 15px;
+            opacity: 0.8;
+        }
+
+        .bar:hover {
+            opacity: 1;
+        }
+
+        /* INVENTORY */
+
+        .inventory {
+            margin-top: 22px;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px 17px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 15px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: var(--green-light);
+            color: var(--green);
+        }
+
+        .low {
+            background: var(--pink-light);
+            color: var(--pink);
+        }
+
+        /* QUICK ACTIONS */
+
+        .quick {
+            margin-top: 22px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .quick-btn {
+            padding: 18px;
+            border-radius: 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            text-align: left;
+            color: var(--text);
+            display: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .quick-btn strong {
+            display: block;
+            margin-top: 8px;
+        }
+
+        .quick-btn small {
+            color: var(--muted);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1000px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .logo h2,
+            .logo p,
+            .nav span,
+            .shop-box {
+                display: none;
+            }
+
+            .main {
+                margin-left: 80px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">🏪</div>
+
+            <div>
+                <h2>Shop AI Assistant</h2>
+                <p>Smart Shop. Better Sales.</p>
+            </div>
+        </div>
+
+        <nav class="nav">
+
+            <a href="#" class="active">
+                🏠 <span>Dashboard</span>
+            </a>
+
+            <a href="{% url 'products' %}">
+                📦 <span>Products</span>
+            </a>
+
+            <a href="{% url 'sales' %}">
+                🛒 <span>Sales</span>
+            </a>
+            <a href="{% url 'sales_history' %}">
+                📋 <span>Sales History</span>
+            </a>
+
+            <a href="{% url 'inventory' %}">
+                📚 <span>Inventory</span>
+            </a>
+
+            <a href="{% url 'reports' %}">
+                📊 <span>Reports</span>
+            </a>
+
+            <a href="{% url 'ai_assistant' %}">
+                🤖 <span>AI Assistant</span>
+            </a>
+            <a href="{% url 'settings' %}">
+                ⚙️ <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="shop-box">
+            🌱 <strong>My Shop</strong>
+            <br>
+            <small>Small steps. Big dreams.</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="search">
+                <input type="text" placeholder="🔍 Search products, sales, or ask AI...">
+            </div>
+
+            <div class="top-actions">
+                <span id="greeting"></span>
+
+                <button class="theme-btn" onclick="toggleTheme()">
+                    ☀️
+                </button>
+            </div>
+
+        </header>
+
+        </div>
+
+
+        <section class="content">
+
+            <div class="welcome">
+                <h1>Hello, Shopkeeper! 👋</h1>
+                <p>Here's what's happening with your shop today.</p>
+            </div>
+
+
+            <div class="dashboard-grid">
+
+                <div class="left">
+
+                    <!-- STATS -->
+
+                    <div class="stats">
+
+                        <div class="card purple">
+                            <div class="stat-icon">📦</div>
+                            <div class="card-title">Total Products</div>
+                            <div class="stat-number">{{ product_count }}</div>
+                        </div>
+
+                        <div class="card green">
+                            <div class="stat-icon">🛒</div>
+                            <div class="card-title">Items Sold</div>
+                            <div class="stat-number">{{ total_items_sold }}</div>
+                        </div>
+
+                        <div class="card orange">
+                            <div class="stat-icon">₹</div>
+                            <div class="card-title">Total Revenue</div>
+                            <div class="stat-number">₹{{ total_sales }}</div>
+                        </div>
+                    </div>
+
+
+                    <!-- SALES CHART -->
+
+                    <div class="card">
+
+                        <div class="section-header">
+                            <div>
+                                <h2>📊 Sales Overview</h2>
+                                <p>Daily sales for the last 7 days</p>
+                            </div>
+
+                            <select>
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                            </select>
+                        </div>
+
+                        <div class="chart">
+
+                            <div class="bar" style="height:20%"></div>
+                            <div class="bar" style="height:35%"></div>
+                            <div class="bar" style="height:25%"></div>
+                            <div class="bar" style="height:55%"></div>
+                            <div class="bar" style="height:45%"></div>
+                            <div class="bar" style="height:70%"></div>
+                            <div class="bar" style="height:60%"></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INVENTORY -->
+                    {% if notifications_enabled and low_stock_products %}
+                    <div class="card" style="border-left: 5px solid #f59e0b; margin-bottom: 20px;">
+                        <h3>⚠️ Low Stock Alert</h3>
+                        <p>The following products need restocking:</p>
+
+                        {% for product in low_stock_products %}
+                        <p>
+                            <strong>{{ product.name }}</strong> —
+                            Only {{ product.stock_quantity }} left!
+                        </p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="card inventory">
+
+                        <div class="section-header">
+
+                            <div>
+                                <h2>📦 Inventory</h2>
+                                <p>Your products and stock details</p>
+                            </div>
+
+                            <a href="{% url 'add_product' %}" class="add-btn">
+                                + Add Product
+                            </a>
+                        </div>
+
+
+                        <table>
+
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                            </tr>
+
+                            {% for product in products %}
+
+                            <tr>
+
+                                <td>{{ product.name }}</td>
+
+                                <td>{{ product.category }}</td>
+
+                                <td>₹{{ product.price }}</td>
+
+                                <td>{{ product.stock_quantity }}</td>
+
+                                <td>
+
+                                    {% if product.stock_quantity <= product.minimum_stock %} <span class="status low">
+                                        Low Stock
+                                        </span>
+
+                                        {% else %}
+
+                                        <span class="status">
+                                            In Stock
+                                        </span>
+
+                                        {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="5">
+                                    No products yet.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT COLUMN -->
+
+                <div class="right">
+
+                    <!-- AI -->
+
+                    <div class="card ai-card">
+
+                        <div class="ai-title">
+                            <span style="font-size:30px;">🤖</span>
+                            <h2>Ask Your Shop Assistant</h2>
+                        </div>
+
+                        <p>
+                            Get instant answers about your shop,
+                            inventory and sales.
+                        </p>
+
+                        <form method="POST" action="{% url 'ai_assistant' %}" class="ai-input">
+                            {% csrf_token %}
+
+                            <input type="text" name="question" placeholder="Ask something about your shop..." required>
+
+                            <button type="submit" class="ask-btn">
+                                Ask
+                            </button>
+                        </form>
+
+                        <div class="suggestions">
+
+                            <div class="suggestion">
+                                "How much did I sell today?"
+                            </div>
+
+                            <div class="suggestion">
+                                "Which products are low in stock?"
+                            </div>
+
+                            <div class="suggestion">
+                                "Show me my best-selling items."
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- QUICK ACTIONS -->
+
+                    <div class="card quick">
+
+                        <h2>⚡ Quick Actions</h2>
+
+                        <br>
+
+                        <div class="quick-grid">
+
+                            <a href="{% url 'add_product' %}" class="quick-btn">
+                                📦
+                                <strong>Add Product</strong>
+                                <small>New item to your shop</small>
+                            </a>
+                            <a href="{% url 'sales' %}" class="quick-btn">
+                                📊
+                                <strong>Record Sale</strong>
+                                <small>Track a new sale</small>
+                            </a>
+
+                            <a href="{% url 'reports' %}" class="quick-btn">
+                                📊
+                                <strong>View Reports</strong>
+                                <small>Sales & performance</small>
+                            </a>
+                            <a href="/inventory/" class="quick-btn">
+                                📚
+                                <strong>Manage Inventory</strong>
+                                <small>Check stock levels</small>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        function toggleTheme() {
+
+            document.body.classList.toggle("dark");
+
+            if (document.body.classList.contains("dark")) {
+                localStorage.setItem("theme", "dark");
+            } else {
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+
+    </script>
+    <script>
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            const greeting = document.getElementById("greeting");
+
+            if (hour >= 5 && hour < 12) {
+                greeting.textContent = "🌅 Good morning!";
+            } else if (hour >= 12 && hour < 17) {
+                greeting.textContent = "☀️ Good afternoon!";
+            } else if (hour >= 17 && hour < 21) {
+                greeting.textContent = "🌆 Good evening!";
+            } else {
+                greeting.textContent = "🌙 Good night!";
+            }
+        }
+
+        updateGreeting();
+    </script>
+</body>
+
+</html>

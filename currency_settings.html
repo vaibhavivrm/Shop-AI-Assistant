@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Settings</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #222;
+        }
+        .card {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        .back {
+            color: #6c4df6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        h1 { margin-top: 25px; }
+        p { color: #777; }
+        label {
+            display: block;
+            margin: 25px 0 8px;
+            font-weight: bold;
+        }
+        select, button {
+            width: 100%;
+            padding: 13px;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+        select { border: 1px solid #ddd; }
+        button {
+            margin-top: 20px;
+            background: #6c4df6;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .success {
+            color: #2e7d32;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <a href="{% url 'settings' %}" class="back">← Back to Settings</a>
+
+        <h1>💱 Currency Settings</h1>
+        <p>Choose the currency used to display your shop's prices.</p>
+
+        {% if saved %}
+            <p class="success">Currency saved successfully!</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="currency">Shop Currency</label>
+            <select id="currency" name="currency">
+                {% for code, name in currencies %}
+                    <option value="{{ code }}"
+                        {% if selected_currency == code %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Save Currency</button>
+        </form>
+    </div>
+</body>
+</html>

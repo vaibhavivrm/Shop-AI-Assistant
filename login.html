@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Shop AI Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 70px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 28px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #6c4df6;
+        }
+
+        .password-box {
+            position: relative;
+        }
+
+        .password-box input {
+            padding-right: 45px;
+        }
+
+        .eye-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .eye-btn:hover {
+            color: #6c4df6;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            background: #6c4df6;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .login-btn:hover {
+            background: #5840d5;
+        }
+
+        .forgot {
+            display: block;
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 22px;
+            color: #6c4df6;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .create-link {
+            text-align: center;
+            margin-top: 22px;
+            color: #777;
+        }
+
+        .create-link a {
+            color: #6c4df6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #ffeaea;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+
+            <h1>🔐 Welcome Back</h1>
+
+            <p class="subtitle">
+                Login to your Shop AI Assistant account.
+            </p>
+
+            {% if error %}
+            <div class="error">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}">
+
+                {% csrf_token %}
+
+                <div class="field">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
+
+                </div>
+
+
+                <div class="field">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="password-box">
+
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+                        <button type="button" class="eye-btn" onclick="togglePassword()">
+                            👁️
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <a href="{% url 'forgot_password' %}" class="forgot">
+                    Forgot Password?
+                </a>
+
+
+                <button type="submit" class="login-btn">
+                    Login
+                </button>
+
+            </form>
+
+
+            <div class="create-link">
+
+                Don't have an account?
+
+                <a href="{% url 'create_account' %}">
+                    Create Account
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        function togglePassword() {
+
+            const input = document.getElementById("password");
+            const button = document.querySelector(".eye-btn");
+
+            if (input.type === "password") {
+
+                input.type = "text";
+                button.textContent = "🙈";
+
+            } else {
+
+                input.type = "password";
+                button.textContent = "👁️";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

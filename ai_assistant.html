@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Shop Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            padding: 40px;
+        }
+
+        .assistant-box {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 65%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 4px;
+        }
+
+        .ask-btn {
+            background: #6c4df6;
+            color: white;
+        }
+
+        .mic-btn {
+            background: #e8e2ff;
+            color: #5840d5;
+        }
+
+        .speak-btn {
+            background: #e1f5e8;
+            color: #167c3a;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .answer {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 10px;
+        }
+
+        #voice-status {
+            color: #6c4df6;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="assistant-box">
+
+    <h1>🤖 AI Shop Assistant</h1>
+
+    <p>Ask me something about your shop.</p>
+
+    <form method="POST" id="question-form">
+
+        {% csrf_token %}
+
+        <input
+            type="text"
+            id="question"
+            name="question"
+            placeholder="Ask something..."
+            required
+        >
+
+        <button type="button" class="mic-btn" onclick="startVoice()">
+            🎤 Speak
+        </button>
+
+        <button type="submit" class="ask-btn">
+            Ask
+        </button>
+
+    </form>
+
+    <p id="voice-status"></p>
+
+    {% if answer %}
+
+        <div class="answer">
+
+            <strong>Assistant:</strong>
+
+            <p id="answer-text">{{ answer }}</p>
+
+            <button type="button" class="speak-btn" onclick="speakAnswer()">
+                🔊 Speak Answer
+            </button>
+
+            <button type="button" class="mic-btn" onclick="stopSpeaking()">
+                ⏹ Stop
+            </button>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+
+    function startVoice() {
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        const status = document.getElementById("voice-status");
+        const question = document.getElementById("question");
+
+        if (!SpeechRecognition) {
+            status.textContent =
+                "Voice input is not supported in this browser.";
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+
+        recognition.lang = "en-IN";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        status.textContent = "🎤 Listening... Speak now.";
+
+        recognition.onresult = function(event) {
+
+            question.value =
+                event.results[0][0].transcript;
+
+            status.textContent =
+                "Voice captured! Click Ask to submit your question.";
+
+        };
+
+        recognition.onerror = function(event) {
+            status.textContent =
+                "Voice error: " + event.error;
+        };
+
+        recognition.onend = function() {
+            if (status.textContent === "🎤 Listening... Speak now.") {
+                status.textContent = "Listening stopped.";
+            }
+        };
+
+        recognition.start();
+    }
+
+
+    function speakAnswer() {
+
+        const answer =
+            document.getElementById("answer-text");
+
+        if (!answer) return;
+
+        window.speechSynthesis.cancel();
+
+        const speech =
+            new SpeechSynthesisUtterance(answer.innerText);
+
+        speech.lang = "en-IN";
+        speech.rate = 1;
+
+        window.speechSynthesis.speak(speech);
+    }
+
+
+    function stopSpeaking() {
+        window.speechSynthesis.cancel();
+    }
+
+</script>
+
+</body>
+</html>

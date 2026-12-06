@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Shop AI Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #222;
+        }
+
+        .settings-container {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #777;
+            font-size: 15px;
+        }
+
+        .setting-card {
+            width: 100%;
+            background: white;
+            padding: 25px;
+            margin-bottom: 18px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .setting-card h2 {
+            margin: 0 0 10px;
+            font-size: 20px;
+        }
+
+        .setting-item {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 18px 0;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .setting-item:first-of-type {
+            padding-top: 15px;
+        }
+
+        .setting-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .setting-info h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+        }
+
+        .setting-info p {
+            margin: 0;
+            color: #777;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .setting-button {
+            flex-shrink: 0;
+            background: #6c4df6;
+            color: white;
+            border: none;
+            padding: 10px 17px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .setting-button:hover {
+            background: #5840d5;
+        }
+
+        .danger {
+            background: #e53935;
+        }
+
+        .danger:hover {
+            background: #c62828;
+        }
+
+        body.dark-mode {
+            background: #121212;
+            color: #f5f5f5;
+        }
+
+        body.dark-mode .setting-card {
+            background: #1e1e1e;
+            color: #f5f5f5;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode .setting-info p,
+        body.dark-mode .subtitle {
+            color: #bdbdbd;
+        }
+
+        body.dark-mode .setting-item {
+            border-bottom-color: #383838;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+
+            .setting-card {
+                padding: 20px;
+            }
+
+            .setting-item {
+                align-items: flex-start;
+            }
+
+            .setting-button {
+                padding: 9px 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="settings-container">
+
+        <div class="page-header">
+            <h1>⚙️ Settings</h1>
+            <p class="subtitle">Manage your account, shop and assistant preferences.</p>
+        </div>
+
+        <!-- ACCOUNT -->
+        <div class="setting-card">
+            <h2>👤 Account</h2>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>User Account</h3>
+                    <p>Manage your name, email and account information.</p>
+                </div>
+                <a href="{% url 'account' %}" class="setting-button">Manage</a>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Change Password</h3>
+                    <p>Update your account password.</p>
+                </div>
+                <a href="{% url 'change_password' %}" class="setting-button">Change</a>
+            </div>
+        </div>
+
+        <!-- SHOP -->
+        <div class="setting-card">
+            <h2>🏪 Shop</h2>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Shop Information</h3>
+                    <p>Manage your shop name and basic information.</p>
+                </div>
+                <a href="{% url 'shop_info' %}" class="setting-button">Manage</a>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Currency</h3>
+                    <p>Choose the currency used by your shop.</p>
+                </div>
+                <a href="{% url 'currency_settings' %}" class="setting-button">
+                    {% if request.session.currency == "USD" %}$ USD
+                    {% elif request.session.currency == "EUR" %}€ EUR
+                    {% elif request.session.currency == "GBP" %}£ GBP
+                    {% elif request.session.currency == "JPY" %}¥ JPY
+                    {% elif request.session.currency == "AED" %}د.إ AED
+                    {% else %}₹ INR
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+
+        <!-- APPEARANCE -->
+        <div class="setting-card">
+            <h2>🎨 Appearance</h2>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Theme</h3>
+                    <p>Choose between light and dark mode.</p>
+                </div>
+                <button type="button" class="setting-button" id="theme-toggle">Light</button>
+            </div>
+        </div>
+
+        <!-- LANGUAGE -->
+        <div class="setting-card">
+            <h2>🌐 Language</h2>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>App Language</h3>
+                    <p>Choose the language used by the application.</p>
+                </div>
+
+                <form method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <select name="app_language" class="setting-button" onchange="this.form.submit()">
+                        <option value="en" {% if app_language == "en" %}selected{% endif %}>English</option>
+                        <option value="hi" {% if app_language == "hi" %}selected{% endif %}>Hindi</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div class="setting-card">
+            <h2>🔔 Notifications</h2>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Low Stock Alerts</h3>
+                    <p>Get notified when products reach minimum stock.</p>
+                </div>
+
+                <form method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <label style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" name="notifications_enabled" {% if notifications_enabled %}checked{% endif %} onchange="this.form.submit()">
+                        <span>
+                            {% if notifications_enabled %}Enabled{% else %}Disabled{% endif %}
+                        </span>
+                    </label>
+                </form>
+            </div>
+        </div>
+
+        <!-- AI ASSISTANT -->
+        <div class="setting-card">
+            <h2>🤖 AI Assistant</h2>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>AI Response Style</h3>
+                    <p>Choose how the AI assistant communicates.</p>
+                </div>
+
+                <form method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <select name="ai_response_style" class="setting-button" onchange="this.form.submit()">
+                        <option value="simple" {% if ai_response_style == "simple" %}selected{% endif %}>Simple</option>
+                        <option value="friendly" {% if ai_response_style == "friendly" %}selected{% endif %}>Friendly
+                        </option>
+                        <option value="professional" {% if ai_response_style == "professional" %}selected{% endif %}>
+                            Professional</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <!-- SECURITY -->
+        <div class="setting-card">
+            <h2>🔐 Security</h2>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Logout</h3>
+                    <p>Sign out of your account on this device.</p>
+                </div>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="setting-button">
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h3>Delete Account</h3>
+                    <p>Permanently delete your account and shop data.</p>
+                </div>
+
+                <a href="{% url 'delete_account' %}" class="setting-button danger">
+                    Delete Account
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const themeButton = document.getElementById("theme-toggle");
+
+        function applyTheme(theme) {
+            document.body.classList.toggle("dark-mode", theme === "dark");
+            themeButton.textContent = theme === "dark" ? "Dark" : "Light";
+        }
+
+        let savedTheme = localStorage.getItem("theme") || "light";
+        applyTheme(savedTheme);
+
+        themeButton.addEventListener("click", function () {
+            savedTheme = savedTheme === "light" ? "dark" : "light";
+            localStorage.setItem("theme", savedTheme);
+            applyTheme(savedTheme);
+        });
+    </script>
+</body>
+
+</html>

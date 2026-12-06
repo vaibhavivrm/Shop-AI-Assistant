@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory | Shop AI Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fb;
+            color: #18203a;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #68708a;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            border: 1px solid #e8e9f1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e8e9f1;
+        }
+
+        th {
+            color: #68708a;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #e2f8ef;
+            color: #18b981;
+        }
+
+        .low {
+            background: #ffe9f2;
+            color: #ef6fa8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #6c4df6;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📦 Inventory</h1>
+
+    <p class="subtitle">
+        Manage your products and keep track of stock levels.
+    </p>
+
+    <div class="card">
+
+        <table>
+
+            <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Current Stock</th>
+                <th>Minimum Stock</th>
+                <th>Status</th>
+            </tr>
+
+            {% for product in products %}
+
+            <tr>
+
+                <td>{{ product.name }}</td>
+
+                <td>{{ product.category }}</td>
+
+                <td>₹{{ product.price }}</td>
+
+                <td>{{ product.stock_quantity }}</td>
+
+                <td>{{ product.minimum_stock }}</td>
+
+                <td>
+
+                    {% if product.stock_quantity <= product.minimum_stock %}
+
+                        <span class="status low">
+                            ⚠️ Low Stock
+                        </span>
+
+                    {% else %}
+
+                        <span class="status">
+                            ✓ In Stock
+                        </span>
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="6">
+                    No products available.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <a href="{% url 'dashboard' %}" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>                              

@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Account</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #dc2626;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        button, .cancel {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            margin: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+        }
+
+        .cancel {
+            background: #e5e7eb;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Delete Account?</h2>
+
+        <p>
+            Are you sure you want to permanently delete
+            your account? You will no longer be able to
+            log in using this account.
+        </p>
+
+        <p>Your existing shop products and sales will not be deleted.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit">Yes, Delete My Account</button>
+
+            <a href="{% url 'settings' %}" class="cancel">
+                Cancel
+            </a>
+        </form>
+    </div>
+</body>
+</html>

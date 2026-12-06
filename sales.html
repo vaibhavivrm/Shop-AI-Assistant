@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sales | Shop AI Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fb;
+            color: #18203a;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            padding: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 8px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #6c4df6;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #6c4df6;
+            text-decoration: none;
+        }
+
+        .hidden-product {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>📊 Record Sale</h1>
+
+        <form method="POST" action="{% url 'sales' %}">
+            {% csrf_token %}
+
+            <label for="product-search">
+                Search Product:
+            </label>
+
+            <input
+                type="text"
+                id="product-search"
+                list="product-list"
+                placeholder="Type product name..."
+                autocomplete="off"
+                required
+            >
+
+            <datalist id="product-list">
+                {% for product in form.product.field.queryset %}
+                    <option
+                        value="{{ product.name }}"
+                        data-id="{{ product.id }}">
+                    </option>
+                {% endfor %}
+            </datalist>
+
+            <div class="hidden-product">
+                {{ form.product }}
+            </div>
+
+            <label for="id_quantity">
+                Quantity:
+            </label>
+
+            {{ form.quantity }}
+
+            <button type="submit">
+                Record Sale
+            </button>
+
+        </form>
+
+        <a href="{% url 'dashboard' %}" class="back">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("product-search");
+        const productSelect = document.getElementById("id_product");
+
+        searchInput.addEventListener("input", function () {
+            const typedName = this.value.trim().toLowerCase();
+
+            let found = false;
+
+            for (let option of productSelect.options) {
+                if (
+                    option.text.trim().toLowerCase() === typedName
+                ) {
+                    productSelect.value = option.value;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                productSelect.value = "";
+            }
+        });
+    </script>
+
+</body>
+
+</html>
